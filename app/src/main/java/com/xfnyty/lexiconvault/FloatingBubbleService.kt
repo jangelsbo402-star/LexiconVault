@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.IBinder
 import android.util.Base64
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.TextView
@@ -133,8 +134,20 @@ class FloatingBubbleService : Service() {
         }
     }
 
+    private var pausedByMic = false
+
+    private fun sendMediaKey(keyCode: Int) {
+        val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+        am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+    }
+
     private fun requestMicAudioFocus() {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        if (am.isMusicActive) {
+            pausedByMic = true
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
                 .setAudioAttributes(
@@ -150,6 +163,10 @@ class FloatingBubbleService : Service() {
 
     private fun releaseMicAudioFocus() {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        if (pausedByMic) {
+            pausedByMic = false
+            sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             audioFocusRequest?.let { am.abandonAudioFocusRequest(it) }
             audioFocusRequest = null
