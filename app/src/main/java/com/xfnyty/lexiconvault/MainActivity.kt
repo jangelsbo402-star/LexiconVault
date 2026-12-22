@@ -30,7 +30,7 @@ class MainActivity : Activity() {
         }
 
         val title = TextView(this).apply {
-            text = "LEXICON VAULT v1.0"
+            text = "LEXICON VAULT v1.4"
             textSize = 22f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER

@@ -221,12 +221,11 @@ class FloatingBubbleService : Service() {
                 val ts = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
 
                 val prompt = """
-                    Transcribe the attached audio note and format it as a concise Markdown entry for an etymology vault:
-                    - Line 1: ### [$ts] Exact spoken phrase/word(s)
-                    - Line 2: **Syllables & Phonetics:** breakdown
-                    - Line 3: **Etymology / Roots / Homophones:** brief root analysis or wordplay note
-                    Return ONLY the Markdown block.
-                """.trimIndent()
+            Listen carefully to the attached audio (including any spelled-out letters or word pairs).
+            1. Write the exact cleaned transcript on the first line as a bold heading (e.g., **pair vs. pear**).
+            2. Provide a concise etymology & linguistic breakdown: origin language, root meaning, phonetic similarity, and how the spellings/meanings diverge.
+            3. Format cleanly in Markdown.
+        """.trimIndent()
 
                 val payload = JSONObject().apply {
                     put("contents", JSONArray().apply {
